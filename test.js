@@ -1,0 +1,13 @@
+const E=require('./enigma.js');
+let cfg={rotors:['I','II','III'],rings:[0,0,0],pos:[0,0,0],plugs:'',refl:'B'};
+console.log(E.encrypt(cfg,'AAAAA'),'expect BDZGO');
+let c2={rotors:['IV','II','V'],rings:[3,10,20],pos:[5,6,7],plugs:'AB CD EF GH IJ KL',refl:'B'};
+const m='THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG';const ct=E.encrypt(c2,m);console.log(ct,E.encrypt(c2,ct)===m);
+let e=new E.Enigma({rotors:['I','II','III'],rings:[0,0,0],pos:[0,3,20],plugs:'',refl:'B'});
+let s=[];for(let i=0;i<4;i++){e.step();s.push(e.pos.map(x=>E.A[x]).join(''))};console.log(s.join(' '),'expect ADV AEW BFX BFY');
+let c3={rotors:['I','II','III'],rings:[0,0,0],pos:[3,17,9],plugs:'AT BL DF GJ HM NW',refl:'B'};
+const plain='WETTERBERICHTNULLSECHSNULLNULL';const cph=E.encrypt(c3,plain);
+const crib='WETTERBERICHT';
+console.log(cph, E.cribSlots(cph,crib));
+const t=Date.now();const r=E.bombeSearch(c3,cph,crib,0);console.log(r.length,Date.now()-t,'ms');
+console.log(r.slice(0,8).map(x=>x.pos.map(y=>E.A[y]).join('')+' '+E.A[x.hyp[0]]+E.A[x.hyp[1]]));

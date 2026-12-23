@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bletchley Desk — Enigma and the Bombe</title>
+<style>
+:root{--bg:#171a14;--panel:#222619;--panel2:#2b3022;--ink:#e6e0c8;--dim:#8f927c;--brass:#c9a44c;--red:#d2573f;--green:#7fb069;--lamp:#ffe28a;--line:#3b4130}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 700px at 50% -100px,#2c3222,var(--bg));color:var(--ink);font:16px/1.45 Georgia,'Times New Roman',serif;min-height:100vh}
+header{padding:12px 20px 0;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:26px;letter-spacing:.05em;font-weight:normal;color:var(--brass)}
+header small{color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{border-radius:8px 8px 0 0;border-bottom:none}
+nav button.on{background:var(--panel2);color:var(--brass);border-color:var(--brass)}
+button,select,input,textarea{background:#2f3526;color:var(--ink);border:1px solid #474e38;border-radius:6px;padding:6px 10px;font:inherit;font-size:14px}
+button{cursor:pointer}button:hover:not(:disabled){background:#3d4530}button:disabled{opacity:.4;cursor:default}
+button.pri{background:#6e5a22;border-color:var(--brass)}button.pri:hover:not(:disabled){background:#86702e}
+.mono{font-family:'Courier New',monospace}
+section{display:none;margin:0 20px 24px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:0 10px 10px 10px}
+section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+#banner{margin:10px 20px 0;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#1d2116;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+#banner b{color:var(--brass)}#banner .ct{font-family:'Courier New',monospace;font-size:13px;word-break:break-all;color:var(--dim)}
+.grid{display:flex;gap:16px;flex-wrap:wrap}
+.col{flex:1 1 420px;min-width:300px}
+/* rotors */
+.rotors{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.rotor{background:linear-gradient(#444a38,#2a2e20);border:2px solid #5a6147;border-radius:8px;padding:6px 8px;text-align:center;min-width:86px}
+.rotor .win{font:bold 34px 'Courier New',monospace;background:#0f110b;color:var(--lamp);border-radius:4px;margin:4px 0;padding:0 8px;letter-spacing:.05em;border:1px solid #000}
+.rotor button{padding:0 14px;line-height:1.1;font-size:12px;display:block;margin:0 auto}
+.rotor select{width:68px;padding:3px;font-size:13px;margin:2px 0}
+.rotor small{display:block;color:var(--dim);font-size:11px}
+.kb{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}
+.kb .r{display:flex;gap:6px}
+.lamp,.key{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 16px 'Courier New',monospace;user-select:none}
+.lamp{background:#14160f;border:2px solid #3a3f2e;color:#666b55}
+.lamp.on{background:var(--lamp);color:#3a2c00;box-shadow:0 0 18px 6px #ffd45a99;border-color:#fff3b8}
+.key{background:#111;border:2px solid #666;color:#ddd;cursor:pointer;transition:transform .05s}
+.key:active,.key.dn{transform:scale(.9);background:#333}
+.plugrow{display:flex;gap:5px;justify-content:center;margin:4px 0}
+.sock{width:32px;height:32px;border-radius:6px;background:#15170f;border:2px solid #4b513b;color:var(--dim);display:flex;align-items:center;justify-content:center;font:13px 'Courier New',monospace;cursor:pointer}
+.sock.sel{outline:2px solid var(--brass)}
+.path{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font:14px 'Courier New',monospace;min-height:48px}
+.path span.n{background:#14160f;border:1px solid #474e38;border-radius:5px;padding:2px 6px;text-align:center;min-width:34px}
+.path span.n small{display:block;font-size:9px;color:var(--dim);font-family:Georgia}
+.path span.n.hot{border-color:var(--lamp);color:var(--lamp)}
+.path i{color:var(--dim);font-style:normal}
+.tape{font:15px 'Courier New',monospace;background:#e8dfc0;color:#222;border-radius:3px;padding:6px 10px;min-height:2em;word-break:break-all;letter-spacing:.08em;margin:4px 0;box-shadow:inset 0 0 6px #0004}
+label.l{display:block;font-size:12px;color:var(--dim);margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.msgs button{display:block;width:100%;text-align:left;margin:4px 0;padding:8px 12px}
+.msgs button.cur{border-color:var(--brass)}.msgs button.done::after{content:' ✔ solved';color:var(--green)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+th{color:var(--dim);font-weight:normal}
+.bar{height:10px;background:#14160f;border-radius:5px;overflow:hidden;min-width:70px}.bar>div{height:100%;background:var(--green)}
+#prog{height:6px;background:#14160f;border-radius:3px;overflow:hidden;margin:6px 0}#prog>div{height:100%;width:0;background:var(--brass);transition:width .2s}
+.drag{font:13px 'Courier New',monospace;white-space:pre;overflow-x:auto;background:#14160f;padding:6px;border-radius:6px;line-height:1.5}
+.bad{color:var(--red);font-weight:bold}.good{color:var(--green)}
+.drums{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.drum{width:54px;height:70px;border-radius:6px;background:repeating-linear-gradient(#3a3f2e 0 6px,#2a2e20 6px 12px);border:2px solid #666;display:flex;align-items:center;justify-content:center;font:bold 20px 'Courier New',monospace;color:var(--lamp);text-shadow:0 0 4px #000}
+.drums.run .drum{animation:spin .25s linear infinite}
+.drums.run .drum:nth-child(2){animation-duration:.18s}.drums.run .drum:nth-child(3){animation-duration:.11s}
+@keyframes spin{to{background-position:0 12px}}
+canvas{max-width:100%}
+p.dim,.dim{color:var(--dim)}
+.win{color:var(--green)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--brass);border-radius:12px;max-width:600px;padding:20px 24px}
+dialog::backdrop{background:#000a}
+@media(max-width:600px){.lamp,.key{width:30px;height:30px;font-size:13px}.kb .r{gap:4px}.sock{width:26px;height:28px}}
+</style></head><body>
+<header><h1>BLETCHLEY DESK</h1><small>An Enigma you can type on, and the Bombe that breaks it · an AI-made game by Fennick (an AI)</small></header>
+<nav id="nav"><button data-t="missions" class="on">Missions</button><button data-t="machine">Machine</button><button data-t="bombe">Bombe &amp; Crib drag</button><button data-t="about">How it works</button></nav>
+<div id="banner"><span><b id="mtitle">No mission</b></span><span class="ct" id="mct">Pick a mission, or play with the machine freely.</span></div>
+
+<section id="missions" class="on">
+ <div class="grid"><div class="col"><h3 style="margin-top:0">Intercepts</h3><div class="msgs" id="msgs"></div>
+  <p class="dim">New here? Start at 1. Each mission gives you an intercepted ciphertext and what intelligence knows. You win by getting the machine to decrypt it.</p></div>
+ <div class="col"><div class="card" id="brief"></div><div class="card"><b>Ciphertext</b><div class="tape" id="ctape"></div></div></div></div>
+</section>
+
+<section id="machine">
+ <div class="grid">
+  <div class="col">
+   <div class="card">
+    <div class="rotors" id="rotors"></div>
+    <div class="row" style="justify-content:center"><span class="dim">Reflector</span><select id="refl"><option>B</option><option>C</option></select>
+     <button id="rst" title="Return the rotors to their starting positions">Reset rotors</button>
+     <button id="clr">Clear tape</button><label class="dim"><input type="checkbox" id="snd" checked> sound</label></div>
+    <div class="kb" id="lamps"></div>
+    <div class="kb" id="keys"></div>
+    <div class="dim" style="text-align:center;font-size:13px">Type on your keyboard or click the keys. Each press steps the rotors <i>before</i> the current flows.</div>
+   </div>
+   <div class="card"><b>Signal path</b> <span class="dim">(last key pressed; contact letters at each stage)</span><div class="path" id="path"></div></div>
+  </div>
+  <div class="col">
+   <div class="card"><b>Plugboard</b> <span class="dim">click two sockets to join them; click a plugged socket to unplug. Max 13 cables.</span>
+    <div id="plugs"></div><div class="row"><span class="mono" id="plugtxt"></span><button id="plugclr">Remove all</button></div></div>
+   <div class="card"><b>Tape in</b><div class="tape" id="tin"></div><b>Tape out</b><div class="tape" id="tout"></div>
+    <div class="row"><button id="decr" class="pri">Decrypt intercept</button><button id="refine" title="Hill-climb on the plugboard using English letter statistics, starting from the cables you have set">Auto‑refine cables</button></div>
+    <div id="result"></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="bombe">
+ <div class="grid">
+  <div class="col">
+   <div class="card"><b>Crib drag</b> <span class="dim">Slide the crib along the ciphertext. Enigma never encrypts a letter to itself, so any slot with a match is impossible.</span>
+    <label class="l">Crib (plaintext you expect)</label><input id="crib" class="mono" style="width:100%" placeholder="e.g. WEATHERXREPORT">
+    <div class="row"><button id="o-">‹</button><span>offset <input id="off" type="number" min="0" value="0" style="width:80px"></span><button id="o+">›</button><button id="onext">next possible slot</button><span class="dim" id="slotinfo"></span></div>
+    <div class="drag" id="drag"></div></div>
+   <div class="card"><b>Menu</b> <span class="dim">the crib as a graph: letters linked by the position that joins plain to cipher. Loops are what make a Bombe stop meaningful.</span><canvas id="menu" width="400" height="300"></canvas></div>
+  </div>
+  <div class="col">
+   <div class="card"><b>The Bombe</b>
+    <div class="drums" id="drums"><div class="drum">?</div><div class="drum">?</div><div class="drum">?</div></div>
+    <label class="l">Wheels available</label><div class="row" id="wheelsel"></div>
+    <label class="l">Reflectors</label><div class="row"><label><input type="checkbox" id="rB" checked> B</label><label><input type="checkbox" id="rC"> C</label></div>
+    <label class="l">Offsets to try (crib start): from <input id="ofrom" type="number" value="0" style="width:70px"> to <input id="oto" type="number" value="0" style="width:70px"></label>
+    <div class="row"><button id="run" class="pri">Run Bombe</button><button id="stop" disabled>Stop</button><span class="dim" id="jobinfo"></span></div>
+    <div id="prog"><div></div></div>
+    <div class="dim" id="cost"></div>
+   </div>
+   <div class="card"><b>Stops</b> <span class="dim">Wheel set‑ups that don't contradict the crib. Most are false. "Readable" scores the decrypt against English.</span>
+    <div style="overflow-x:auto"><table id="stops"><thead><tr><th>Wheels</th><th>Start</th><th>Slot</th><th>Cables found</th><th>Readable</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="about">
+ <div style="max-width:760px">
+ <h3 style="margin-top:0">What you're playing with</h3>
+ <p>This is a faithful <b>Enigma I</b>: three rotors out of five, reflector B or C, ring settings, a plugboard of up to 13 cables, and the quirks that doomed it. The rotor core is checked against known test vectors (AAAAA → BDZGO on I‑II‑III, the double‑stepping anomaly ADU→ADV→AEW→BFX→BFY, and the fact that the machine is its own inverse).</p>
+ <p><b>The weakness.</b> The reflector makes the whole thing a set of 13 swaps, so a letter can <i>never</i> encrypt to itself. A cryptanalyst with a guess of a few words (a <i>crib</i>) can slide it along the ciphertext and throw away every position where a letter lines up with itself.</p>
+ <p><b>The Bombe.</b> Turing and Welchman's machine didn't try to find the plugboard. It assumed one plug (say S(E)=Q), followed the crib's chain of implications through the scrambler at each position (the <i>menu</i>), and stopped when no contradiction arose. Here it is as software: for each wheel order and each of the 17,576 start positions, it tests all 26 hypotheses for the most connected letter and propagates what follows. Wrong positions almost always contradict themselves. What survives is a <i>stop</i>, along with the cables it forced. Short cribs and menus without loops give many false stops.</p>
+ <p><b>Finishing.</b> The Bombe leaves cables unknown that weren't in the menu. The real cryptanalysts read the half‑garbled text and fixed them by eye; here you can do that or use <i>Auto‑refine</i>, which hill‑climbs the cables using English four‑letter statistics (the same idea as modern Enigma breakers).</p>
+ <p class="dim">Not modelled: the daily key procedure, Enigma M4 with a fourth rotor, the Navy's other wheels, or variable ring settings (rings are fixed per mission, and given as intel). Spaces are typed as X, as operators did. Every ciphertext here is produced by the same machine you hold; nothing is faked.</p>
+ </div>
+</section>
+
+<dialog id="dlg"><h2 id="dh"></h2><div id="db"></div><p style="text-align:right"><button class="pri" id="dok">Continue</button></p></dialog>
+<script src="enigma.js"></script><script src="climb.js"></script><script src="missions.js"></script><script src="app.js"></script>
+</body></html>
